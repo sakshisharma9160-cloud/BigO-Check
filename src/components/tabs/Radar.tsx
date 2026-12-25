@@ -1,12 +1,16 @@
 import type { Analysis } from '../../../shared/types';
-export default function Radar({ radar }: { radar: Analysis['radar'] }) {
+export default function Radar({ radar, submitted }: { radar: Analysis['radar']; submitted: Analysis['submitted'] }) {
   return (
-    <div className="space-y-3 text-sm">
-      <div className="card"><h3 className="mb-2 text-base font-semibold">How to explain it in an interview</h3><p className="max-w-prose leading-7">{radar.pitch}</p></div>
-      <div className="card space-y-2"><h3 className="text-base font-semibold">Likely follow-up questions</h3>
-        {radar.followUps.map(f => <details key={f.question}><summary className="cursor-pointer">{f.question}</summary><p className="mt-1 pl-4 text-mute">{f.answerHint}</p></details>)}
+    <div className="radar-layout">
+      <div className="complexity-grid">
+        <article><p>Time complexity</p><strong>{submitted.time}</strong><span>{submitted.reasoning}</span></article>
+        <article><p>Space complexity</p><strong>{submitted.space}</strong><span>Auxiliary memory used by the submitted approach.</span></article>
       </div>
-      <div className="card"><h3 className="mb-1 text-base font-semibold">Edge cases to say aloud</h3><ul className="list-disc pl-5">{radar.edgeCasesToMention.map(e => <li key={e}>{e}</li>)}</ul></div>
+      <div className="interview-card"><p className="eyebrow">Interview pitch</p><p>{radar.pitch}</p></div>
+      <div className="followups-card"><h2>Likely follow-up questions</h2>
+        {radar.followUps.map(f => <details key={f.question}><summary>{f.question}</summary><p>{f.answerHint}</p></details>)}
+      </div>
+      <div className="edge-card"><h2>Edge cases to mention</h2><ul>{radar.edgeCasesToMention.map(e => <li key={e}>{e}</li>)}</ul></div>
     </div>
   );
 }
