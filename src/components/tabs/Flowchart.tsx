@@ -14,7 +14,23 @@ export default function Flowchart({ flow, theme, onNotify }: { flow: Flow; theme
       try {
         if (!isValidFlow(flow)) throw new Error('invalid flow');
         const mermaid = (await import('mermaid')).default;
-        mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true, theme: theme === 'dark' ? 'dark' : 'default' });
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: 'strict',
+          suppressErrorRendering: true,
+          theme: 'base',
+          themeVariables: {
+            background: theme === 'dark' ? '#09090b' : '#f5f5f7',
+            primaryColor: theme === 'dark' ? '#18181b' : '#ffffff',
+            primaryTextColor: theme === 'dark' ? '#fafafa' : '#18181b',
+            primaryBorderColor: theme === 'dark' ? '#8b5cf6' : '#7c3aed',
+            lineColor: theme === 'dark' ? '#a78bfa' : '#7c3aed',
+            secondaryColor: theme === 'dark' ? '#111113' : '#f9f9fb',
+            tertiaryColor: theme === 'dark' ? '#202024' : '#f0eef5',
+            edgeLabelBackground: theme === 'dark' ? '#111113' : '#ffffff',
+            fontFamily: 'Inter, ui-sans-serif, sans-serif',
+          },
+        });
         const out = await mermaid.render(`m${Math.random().toString(36).slice(2)}`, toMermaid(flow));
         if (live) setSvg(out.svg);
       } catch { if (live) setFailed(true); }

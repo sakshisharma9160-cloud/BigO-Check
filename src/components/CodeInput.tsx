@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import Editor, { type OnMount } from '@monaco-editor/react';
+import Editor, { type BeforeMount, type OnMount } from '@monaco-editor/react';
 import type { Finding, Input, Language } from '../../shared/types';
+import Icon from './Icon';
 import { LIMITS } from '../lib/api';
 import { copyText } from '../lib/clipboard';
 
@@ -15,6 +16,45 @@ interface Props {
   onClear: () => void;
   onNotify: (message: string) => void;
 }
+
+const configureMonaco: BeforeMount = monaco => {
+  monaco.editor.defineTheme('bigocheck-dark', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [],
+    colors: {
+      'editor.background': '#111113',
+      'editor.foreground': '#d4d4d8',
+      'editorGutter.background': '#111113',
+      'editorLineNumber.foreground': '#52525b',
+      'editorLineNumber.activeForeground': '#a78bfa',
+      'editorCursor.foreground': '#a78bfa',
+      'editor.lineHighlightBackground': '#18181b',
+      'editor.selectionBackground': '#5b21b688',
+      'editor.inactiveSelectionBackground': '#5b21b644',
+      'editorIndentGuide.background1': '#27272a',
+      'editorIndentGuide.activeBackground1': '#52525b',
+    },
+  });
+  monaco.editor.defineTheme('bigocheck-light', {
+    base: 'vs',
+    inherit: true,
+    rules: [],
+    colors: {
+      'editor.background': '#ffffff',
+      'editor.foreground': '#27272a',
+      'editorGutter.background': '#ffffff',
+      'editorLineNumber.foreground': '#a1a1aa',
+      'editorLineNumber.activeForeground': '#7c3aed',
+      'editorCursor.foreground': '#7c3aed',
+      'editor.lineHighlightBackground': '#f5f3ff',
+      'editor.selectionBackground': '#c4b5fd66',
+      'editor.inactiveSelectionBackground': '#ddd6fe66',
+      'editorIndentGuide.background1': '#e4e4e7',
+      'editorIndentGuide.activeBackground1': '#a1a1aa',
+    },
+  });
+};
 
 export default function CodeInput({ input, theme, findings, focusLine, onChange, onLanguage, onSample, onClear, onNotify }: Props) {
   const editor = useRef<Parameters<OnMount>[0] | null>(null);
@@ -48,14 +88,14 @@ export default function CodeInput({ input, theme, findings, focusLine, onChange,
   }
 
   return (
-    <section className="code-panel" aria-label="Code input">
-      <div className="code-panel-header">
-        <div>
-          <span className="panel-kicker">Source</span>
-          <h2>Code editor</h2>
+    <section className="editor-card" aria-label="Code input">
+      <div className="editor-card-header">
+        <div className="editor-heading">
+          <span className="editor-heading-icon"><Icon name="sample" size={18} /></span>
+          <div><p className="eyebrow">SOURCE CODE</p><h2>Solution editor</h2></div>
         </div>
         <label className="language-select">
-          <span>Language</span>
+          <span>LANGUAGE</span>
           <select value={input.language} onChange={e => onLanguage(e.target.value as Language)}>
             <option value="python">Python</option>
             <option value="cpp">C++</option>
@@ -63,23 +103,27 @@ export default function CodeInput({ input, theme, findings, focusLine, onChange,
         </label>
       </div>
       <div className="editor-toolbar" role="toolbar" aria-label="Code editor actions">
-        <button type="button" onClick={onSample} title="Load sample code">Sample</button>
-        <button type="button" onClick={pasteCode} title="Paste code">Paste</button>
-        <button type="button" onClick={copyCode} title="Copy code">Copy</button>
-        <button type="button" className="clear-action" onClick={onClear} title="Clear editor" disabled={!input.code}>Clear</button>
+        <div className="editor-toolbar-label"><span className="toolbar-pulse" /> EDITOR</div>
+        <button type="button" onClick={onSample} title="Load sample code"><Icon name="sample" size={14} /><span>Sample</span></button>
+        <button type="button" onClick={pasteCode} title="Paste code"><Icon name="paste" size={14} /><span>Paste</span></button>
+        <button type="button" onClick={copyCode} title="Copy code"><Icon name="copy" size={14} /><span>Copy</span></button>
+        <button type="button" className="clear-action" onClick={onClear} title="Clear editor" disabled={!input.code}><Icon name="trash" size={14} /><span>Clear</span></button>
       </div>
       <div className="monaco-wrap">
-        <Editor language={input.language} value={input.code} theme={theme === 'dark' ? 'vs-dark' : 'light'} loading="Loading editor…"
+        <Editor language={input.language} value={input.code} theme={theme === 'dark' ? 'bigocheck-dark' : 'bigocheck-light'} beforeMount={configureMonaco} loading="Loading editor…"
           onChange={v => onChange({ code: v ?? '' })}
           onMount={e => { editor.current = e; marks.current = e.createDecorationsCollection(); draw(); }}
-          options={{ minimap: { enabled: false }, fontSize: 14, lineNumbersMinChars: 3, padding: { top: 14, bottom: 14 }, scrollBeyondLastLine: false, automaticLayout: true, ariaLabel: 'Code editor' }} />
+          options={{ minimap: { enabled: false }, fontSize: 13, lineNumbersMinChars: 3, padding: { top: 18, bottom: 18 }, scrollBeyondLastLine: false, automaticLayout: true, ariaLabel: 'Code editor' }} />
       </div>
       <div className="editor-footer">
-        <span className={input.code.length > LIMITS.code ? 'limit exceeded' : 'limit'}>{input.code.length} / {LIMITS.code}</span>
+        <span><i className="editor-live-dot" /> Python / C++</span>
+        <span className={input.code.length > LIMITS.code ? 'limit exceeded' : 'limit'}>{input.code.length.toLocaleString()} <span>/ {LIMITS.code.toLocaleString()} characters</span></span>
       </div>
-      <label className="problem-field">Problem statement <span>(optional)</span>
+      <label className="problem-field">
+        <span className="problem-label"><span>Problem context</span><small>Optional</small></span>
         <textarea rows={3} maxLength={LIMITS.problem} value={input.problem}
           placeholder="Example: return indices of two different numbers that add to target. n ≤ 10,000." onChange={e => onChange({ problem: e.target.value })} />
+        <span className="problem-count">{input.problem.length} / {LIMITS.problem} characters</span>
       </label>
     </section>
   );

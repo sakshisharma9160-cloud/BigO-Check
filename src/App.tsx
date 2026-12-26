@@ -3,6 +3,8 @@ import type { Analysis, HistoryEntry, Input, Language } from '../shared/types';
 import CodeInput from './components/CodeInput';
 import ErrorBoundary from './components/ErrorBoundary';
 import HistoryDrawer from './components/HistoryDrawer';
+import Icon from './components/Icon';
+import LandingPage from './components/LandingPage';
 import BugAudit from './components/tabs/BugAudit';
 import Solutions from './components/tabs/Solutions';
 import Flowchart from './components/tabs/Flowchart';
@@ -13,20 +15,22 @@ import { copyText } from './lib/clipboard';
 import { loadHistory, saveHistory } from './lib/history';
 import { syntaxCheck } from './lib/syntaxCheck';
 
-const TABS = [
-  { label: 'Overview', short: 'Overview' },
-  { label: 'Complexity', short: 'Complexity' },
-  { label: 'Bug Audit', short: 'Bugs' },
-  { label: 'Flowchart', short: 'Flowchart' },
-  { label: 'Solutions', short: 'Solutions' },
-  { label: 'Topics', short: 'Topics' },
+const FEATURES = [
+  { id: 'bug', label: 'Bug detection', icon: 'bug', description: 'Identify likely bugs, errors, and edge cases.' },
+  { id: 'optimizer', label: 'Code optimizer', icon: 'solutions', description: 'Compare optimized solutions and their trade-offs.' },
+  { id: 'complexity', label: 'Complexity analyzer', icon: 'complexity', description: 'Understand time and space complexity.' },
+  { id: 'flowchart', label: 'Flowchart generator', icon: 'flow', description: 'Turn algorithm logic into a visual flow.' },
+  { id: 'tutor', label: 'DSA concept tutor', icon: 'topics', description: 'Learn the structures and patterns in your code.' },
+  { id: 'interview', label: 'Interview radar', icon: 'radar', description: 'Practice follow-ups, edge cases, and explanations.' },
 ] as const;
+type FeatureId = (typeof FEATURES)[number]['id'];
 type State = { status: 'empty' } | { status: 'loading' } | { status: 'error'; message: string } | { status: 'success'; data: Analysis; input: Input };
 
 export default function App() {
   const [input, setInput] = useState<Input>({ code: SAMPLES.python, language: 'python', problem: '' });
   const [state, setState] = useState<State>({ status: 'empty' });
-  const [tab, setTab] = useState(0);
+  const [page, setPage] = useState<'home' | 'workspace'>('home');
+  const [feature, setFeature] = useState<FeatureId | null>(null);
   const [history, setHistory] = useState(loadHistory);
   const [drawer, setDrawer] = useState(false);
   const [theme, setTheme] = useState('dark');
@@ -42,6 +46,7 @@ export default function App() {
   const stale = state.status === 'success' && JSON.stringify(state.input) !== JSON.stringify(input);
   const findings = useMemo(() => state.status === 'success' && !stale ? state.data.bugs : [], [state, stale]);
   const isDemoMismatch = state.status === 'success' && state.input.code.trim() !== SAMPLES.python.trim();
+  const sessionStatus = state.status === 'loading' ? 'Review in progress' : state.status === 'error' ? 'Review interrupted' : state.status === 'success' ? 'Review available' : 'Ready to analyze';
 
   function persist(list: HistoryEntry[]) {
     const saved = saveHistory(list);
@@ -63,9 +68,11 @@ export default function App() {
       if (!res.ok) return setState({ status: 'error', message: res.error.message });
       const syntax = await syntaxCheck(snapshot.code, snapshot.language).catch(() => []);
       const data = { ...res.data, bugs: [...syntax, ...res.data.bugs] };
-      setState({ status: 'success', data, input: snapshot }); setTab(0);
+      setState({ status: 'success', data, input: snapshot });
       persist([{ id: `${Date.now()}`, schemaVersion: 2, createdAt: new Date().toISOString(), input: snapshot, result: data }, ...history]);
-      window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+      if (window.matchMedia('(max-width: 1180px)').matches) {
+        window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+      }
     } catch { setState({ status: 'error', message: 'Something went wrong. Try again.' }); }
   }
 
@@ -102,108 +109,141 @@ export default function App() {
     setConfirmClear(true);
   }
 
+  function navigate(nextPage: 'home' | 'workspace') {
+    setPage(nextPage);
+    window.scrollTo(0, 0);
+  }
+
+  if (page === 'home') return <LandingPage onStart={() => navigate('workspace')} />;
+  const selectedFeature = FEATURES.find(item => item.id === feature);
+
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#workspace" aria-label="BigO-Check workspace">
-          <span className="brand-mark" aria-hidden="true">B<span>O</span></span>
-          <span><strong>BigO-Check</strong><small>Algorithm analysis workspace</small></span>
-        </a>
-        <div className="topbar-actions">
-          <button className="icon-button" type="button" aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title={theme === 'dark' ? 'Light theme' : 'Dark theme'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-            {theme === 'dark' ? '☀' : '◐'}
-          </button>
-          <button className="history-button" type="button" onClick={() => setDrawer(true)}>
-            <span aria-hidden="true">↶</span> History <span className="count">{history.length}</span>
-          </button>
+        <div className="topbar-inner">
+          <a className="brand" href="#home" aria-label="BigO-Check home" onClick={e => { e.preventDefault(); navigate('home'); }}>
+            <span className="brand-mark"><Icon name="brand" size={25} /></span>
+            <span className="brand-copy"><strong>BigO<span>·</span>Check</strong><small>ALGORITHM INTELLIGENCE</small></span>
+          </a>
+          <span className="topbar-divider" aria-hidden="true" />
+          <div className="workspace-context"><span>WORKSPACE</span><strong>Code analysis</strong></div>
+          <div className="topbar-actions">
+            <span className="engine-pill"><i aria-hidden="true" /> Local preview</span>
+            <button className="icon-button" type="button" aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title={theme === 'dark' ? 'Light theme' : 'Dark theme'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+              <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={17} />
+            </button>
+            <button className="history-button" type="button" onClick={() => setDrawer(true)}>
+              <Icon name="history" size={16} /><span>History</span><span className="count">{history.length}</span>
+            </button>
+          </div>
         </div>
       </header>
 
       {notice && <div className="toast" role="status" aria-live="polite">{notice}</div>}
 
-      <main id="workspace" className="workspace">
-        <div className="editor-column">
-          <CodeInput input={input} theme={theme} findings={findings} focusLine={focusLine}
-            onChange={p => setInput(v => ({ ...v, ...p }))} onLanguage={changeLanguage}
-            onSample={() => { setInput(v => ({ ...v, code: SAMPLES[v.language], problem: '' })); notify('Sample code loaded.'); }}
-            onClear={clearEditor} onNotify={notify} />
-          <button className="analyze-button" type="button" disabled={state.status === 'loading' || !input.code.trim()} onClick={run}>
-            {state.status === 'loading' ? <><span className="spinner" /> Analyzing code…</> : <><span aria-hidden="true">▶</span> Analyze Code</>}
-          </button>
-          <div className="editor-meta">
-            <span>Local demo · code stays in this browser</span>
-            <label className="simulate-toggle"><input type="checkbox" checked={simulate} onChange={e => setSimulate(e.target.checked)} /> Simulate failure</label>
+      <main id="workspace" className="app-main">
+        <section className="page-intro">
+          <div className="intro-copy">
+            <p className="intro-kicker"><span /> YOUR ALGORITHM WORKSPACE</p>
+            <h1>Make sense of <span>every line.</span></h1>
+            <p>Write, analyze, and learn from your code in one focused workspace.</p>
           </div>
-        </div>
+          <aside className="session-card" aria-label="Workspace status">
+            <div className={`session-status ${state.status}`}>
+              <span className="status-orb" aria-hidden="true" />
+              <div><small>SESSION STATUS</small><strong>{sessionStatus}</strong></div>
+            </div>
+            <div className="session-meta"><span>{input.language === 'cpp' ? 'C++' : 'PYTHON'}</span><span>·</span><span>LOCAL SESSION</span></div>
+          </aside>
+        </section>
 
-        <section ref={resultsRef} className="results-column" aria-label="Analysis">
-          <nav className="analysis-nav" role="tablist" aria-label="Analysis sections">
-            {TABS.map((item, i) => (
-              <button key={item.label} type="button" role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className={tab === i ? 'active' : ''}>
-                <span>{item.short}</span>
-              </button>
-            ))}
-          </nav>
-          <div role="tabpanel" aria-live="polite" className="results-panel">
-            {state.status === 'empty' && (
-              <div className="empty-state">
-                <div className="empty-icon" aria-hidden="true">⌁</div>
-                <h2>Ready to analyze</h2>
-                <p>A Python two-sum sample is loaded. Run the analysis to inspect complexity, bugs, solutions, and a flowchart.</p>
-              </div>
-            )}
-            {state.status === 'loading' && (
-              <div className="loading-state" role="status">
-                <span className="sr-only">Analyzing code</span>
-                {[0, 1, 2].map(i => <div key={i} className="skeleton-card"><span /><span /><span /></div>)}
-              </div>
-            )}
-            {state.status === 'error' && (
-              <div className="error-state" role="alert">
-                <div className="error-icon" aria-hidden="true">!</div>
-                <div><h2>Analysis could not complete</h2><p>{state.message}</p></div>
-                <button className="button secondary" type="button" onClick={run}>Try again</button>
-              </div>
-            )}
-            {state.status === 'success' && (
-              <>
-                <div className="results-toolbar">
-                  <div>
-                    <p className="eyebrow">Analysis complete</p>
-                    {stale && <p className="stale-warning">Input changed · results need refresh</p>}
-                    {isDemoMismatch && <p className="demo-warning">Demo mismatch · mock data describes the Python two_sum sample</p>}
-                  </div>
-                  <div className="toolbar-actions">
-                    <button className="button ghost" type="button" onClick={copyAnalysis}>Copy result</button>
-                    <button className="button ghost" type="button" onClick={exportAnalysis}>Export JSON</button>
-                    <button className="button secondary" type="button" onClick={run}>Re-analyze</button>
-                  </div>
+        <div className="workspace-grid">
+          <div className="editor-column">
+            <CodeInput input={input} theme={theme} findings={findings} focusLine={focusLine}
+              onChange={p => setInput(v => ({ ...v, ...p }))} onLanguage={changeLanguage}
+              onSample={() => { setInput(v => ({ ...v, code: SAMPLES[v.language], problem: '' })); notify('Sample code loaded.'); }}
+              onClear={clearEditor} onNotify={notify} />
+            <button className="analyze-button" type="button" disabled={state.status === 'loading' || !input.code.trim()} onClick={run}>
+              {state.status === 'loading' ? <><span className="spinner" /> Reviewing your code…</> : <><Icon name="play" size={15} /> Analyze code</>}
+              {!input.code.trim() && <span className="button-shortcut">ADD CODE TO CONTINUE</span>}
+            </button>
+            <div className="editor-meta">
+              <span><i className="privacy-dot" /> Code stays in this browser</span>
+              <label className="simulate-toggle"><input type="checkbox" checked={simulate} onChange={e => setSimulate(e.target.checked)} /> Test error state</label>
+            </div>
+          </div>
+
+          <section ref={resultsRef} className="results-column" aria-label="Analysis">
+            {!feature ? (
+              <div className="feature-selection">
+                <div className="feature-selection-heading">
+                  <div><p className="eyebrow">YOUR TOOLKIT</p><h2>Choose what to explore</h2><p>Six focused views, one shared analysis.</p></div>
+                  {state.status === 'success' && <span className="success-chip"><i /> Analysis ready</span>}
                 </div>
-                <ErrorBoundary key={`${tab}-${state.input.code}`}>
-                  {tab === 0 && (
-                    <div className="overview-grid">
-                      <article className="summary-card"><p className="eyebrow">Summary</p><h2>{state.data.summary}</h2></article>
-                      <article className="metric-card"><p>Time complexity</p><strong>{state.data.submitted.time}</strong></article>
-                      <article className="metric-card"><p>Space complexity</p><strong>{state.data.submitted.space}</strong></article>
-                      <article className="assumptions-card"><p className="eyebrow">Assumptions</p><ul>{state.data.assumptions.map(a => <li key={a}>{a}</li>)}</ul></article>
+                {state.status === 'success' && <article className="review-summary">
+                  <div className="review-summary-icon"><Icon name="overview" size={17} /></div>
+                  <div className="review-summary-content">
+                    <p className="eyebrow">QUICK REVIEW</p><h3>{state.data.summary}</h3>
+                    <div className="review-summary-metrics"><span>Time <strong>{state.data.submitted.time}</strong></span><span>Space <strong>{state.data.submitted.space}</strong></span><span>{state.data.bugs.length} findings</span></div>
+                    <details className="summary-assumptions"><summary>Review assumptions ({state.data.assumptions.length})</summary><ul>{state.data.assumptions.map(item => <li key={item}>{item}</li>)}</ul></details>
+                  </div>
+                </article>}
+                <div className="feature-grid">
+                  {FEATURES.map((item, index) => (
+                    <button key={item.id} className={`feature-card feature-card-${index + 1}`} type="button" onClick={() => setFeature(item.id)}>
+                      <span className="feature-card-icon"><Icon name={item.icon} size={19} /></span>
+                      <span className="feature-card-copy"><strong>{item.label}</strong><small>{item.description}</small></span>
+                      <Icon name="arrow" size={15} />
+                    </button>
+                  ))}
+                </div>
+                {state.status !== 'success' && <div className="feature-selection-note"><Icon name="sample" size={15} /><span>Analyze your code to unlock detailed findings and explanations.</span><button type="button" onClick={run} disabled={state.status === 'loading' || !input.code.trim()}>Analyze now <Icon name="arrow" size={13} /></button></div>}
+              </div>
+            ) : (
+              <div id="analysis-panel" role="region" aria-live="polite" className="results-panel">
+                <div className="results-heading">
+                  <div>
+                    <button className="back-to-tools" type="button" onClick={() => setFeature(null)}><Icon name="arrow" size={14} /> All tools</button>
+                    <p className="eyebrow">ANALYSIS MODULE</p>
+                    <h2>{selectedFeature?.label}</h2>
+                    <p>{selectedFeature?.description}</p>
+                  </div>
+                  {state.status === 'success' && (
+                    <div className="toolbar-actions">
+                      <button className="button ghost" type="button" onClick={copyAnalysis}><Icon name="copy" size={15} /> Copy result</button>
+                      <button className="button ghost" type="button" onClick={exportAnalysis}><Icon name="download" size={15} /> Export JSON</button>
+                      <button className="button secondary" type="button" onClick={run}><Icon name="refresh" size={15} /> Re-run</button>
                     </div>
                   )}
-                  {tab === 1 && <Radar radar={state.data.radar} submitted={state.data.submitted} />}
-                  {tab === 2 && <BugAudit findings={state.data.bugs} onLine={line => !stale && setFocusLine({ line, at: Date.now() })} onNotify={notify} />}
-                  {tab === 3 && <Flowchart flow={state.data.flowchart} theme={theme} onNotify={notify} />}
-                  {tab === 4 && <Solutions data={state.data} onNotify={notify} onLoad={code => { setInput(v => ({ ...v, code })); notify('Solution loaded into the editor.'); }} />}
-                  {tab === 5 && <Topics topics={state.data.topics} />}
-                </ErrorBoundary>
-              </>
+                </div>
+                {state.status === 'empty' && <div className="feature-empty"><div className="empty-icon"><Icon name={selectedFeature?.icon ?? 'overview'} size={25} /></div><h3>Start with an analysis</h3><p>Your code is preserved in the editor. Run an analysis to see this tool’s results.</p><button className="button primary" type="button" onClick={run}><Icon name="play" size={14} /> Analyze code</button></div>}
+                {state.status === 'loading' && <div className="loading-state" role="status"><span className="sr-only">Analyzing code</span>{[0, 1, 2].map(i => <div key={i} className="skeleton-card"><span /><span /><span /></div>)}</div>}
+                {state.status === 'error' && <div className="error-state" role="alert"><div className="error-icon">!</div><div><p className="eyebrow">ANALYSIS INTERRUPTED</p><h3>We couldn’t complete the review.</h3><p>{state.message}</p></div><button className="button secondary" type="button" onClick={run}><Icon name="refresh" size={15} /> Try again</button></div>}
+                {state.status === 'success' && <>
+                  <div className="result-notices">
+                    <span className="success-chip"><i /> Review complete</span>
+                    {stale && <p className="stale-warning">Your code changed. Re-run the analysis to refresh these results.</p>}
+                    {isDemoMismatch && <p className="demo-warning">These sample results describe the Python two_sum example, not your code.</p>}
+                  </div>
+                  <ErrorBoundary key={`${feature}-${state.input.code}`}>
+                    {feature === 'bug' && <BugAudit findings={state.data.bugs} onLine={line => !stale && setFocusLine({ line, at: Date.now() })} onNotify={notify} />}
+                    {feature === 'optimizer' && <Solutions data={state.data} onNotify={notify} onLoad={code => { setInput(v => ({ ...v, code })); notify('Solution loaded into the editor.'); }} />}
+                    {feature === 'complexity' && <Radar radar={state.data.radar} submitted={state.data.submitted} mode="complexity" />}
+                    {feature === 'flowchart' && <Flowchart flow={state.data.flowchart} theme={theme} onNotify={notify} />}
+                    {feature === 'tutor' && <Topics topics={state.data.topics} />}
+                    {feature === 'interview' && <Radar radar={state.data.radar} submitted={state.data.submitted} mode="interview" />}
+                  </ErrorBoundary>
+                </>}
+              </div>
             )}
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
 
       {drawer && <HistoryDrawer entries={history} onClose={() => setDrawer(false)}
         onDelete={id => { persist(history.filter(e => e.id !== id)); notify('History entry deleted.'); }}
         onClear={() => persist([])}
-        onOpen={e => { setInput(e.input); setState({ status: 'success', data: e.result, input: e.input }); setTab(0); setDrawer(false); notify('History entry restored.'); }} />}
+        onOpen={e => { setInput(e.input); setState({ status: 'success', data: e.result, input: e.input }); setFeature(null); setDrawer(false); notify('History entry restored.'); }} />}
 
       {confirmClear && (
         <div className="dialog-backdrop" role="presentation" onMouseDown={e => e.target === e.currentTarget && setConfirmClear(false)}>
