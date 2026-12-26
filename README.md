@@ -35,7 +35,7 @@ The six feature cards reuse the current analysis modules and mock response:
 - **DSA concept tutor** — expands the fixture's concept explanations.
 - **Interview radar** — presents the fixture's interview pitch, follow-up questions, and edge cases.
 
-The analyzer currently returns the same Two Sum sample analysis for any valid non-empty code. Results are illustrative, not live AI analysis of the submitted code; the interface flags when the fixture does not match the sample. `src/lib/api.ts` is the intended integration point for a future server-side API. Do not put provider keys in the browser app.
+The analyzer only returns its fixture for the matching Python Two Sum sample. Other submissions receive an explicit unsupported response and are not presented with unrelated analysis. There is no live AI service configured, so the app does not currently analyze arbitrary code. `src/lib/api.ts` is the intended integration point for a future server-side API. Do not put provider keys in the browser app.
 
 History is saved in browser local storage. The editor supports Python and C++, loading samples, clipboard actions, clearing code, syntax highlighting, and navigating from findings to marked lines.
 

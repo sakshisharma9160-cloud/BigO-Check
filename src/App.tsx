@@ -45,7 +45,6 @@ export default function App() {
 
   const stale = state.status === 'success' && JSON.stringify(state.input) !== JSON.stringify(input);
   const findings = useMemo(() => state.status === 'success' && !stale ? state.data.bugs : [], [state, stale]);
-  const isDemoMismatch = state.status === 'success' && state.input.code.trim() !== SAMPLES.python.trim();
   const sessionStatus = state.status === 'loading' ? 'Review in progress' : state.status === 'error' ? 'Review interrupted' : state.status === 'success' ? 'Review available' : 'Ready to analyze';
 
   function persist(list: HistoryEntry[]) {
@@ -197,7 +196,11 @@ export default function App() {
                     </button>
                   ))}
                 </div>
-                {state.status !== 'success' && <div className="feature-selection-note"><Icon name="sample" size={15} /><span>Analyze your code to unlock detailed findings and explanations.</span><button type="button" onClick={run} disabled={state.status === 'loading' || !input.code.trim()}>Analyze now <Icon name="arrow" size={13} /></button></div>}
+                {state.status === 'error' ? <div className="error-state feature-error" role="alert">
+                  <div className="error-icon">!</div>
+                  <div><p className="eyebrow">ANALYSIS UNAVAILABLE</p><h3>This submission was not analyzed.</h3><p>{state.message}</p></div>
+                  <button className="button secondary" type="button" onClick={run}><Icon name="refresh" size={15} /> Try again</button>
+                </div> : state.status !== 'success' && <div className="feature-selection-note"><Icon name="sample" size={15} /><span>Analyze your code to unlock detailed findings and explanations.</span><button type="button" onClick={run} disabled={state.status === 'loading' || !input.code.trim()}>Analyze now <Icon name="arrow" size={13} /></button></div>}
               </div>
             ) : (
               <div id="analysis-panel" role="region" aria-live="polite" className="results-panel">
@@ -223,7 +226,6 @@ export default function App() {
                   <div className="result-notices">
                     <span className="success-chip"><i /> Review complete</span>
                     {stale && <p className="stale-warning">Your code changed. Re-run the analysis to refresh these results.</p>}
-                    {isDemoMismatch && <p className="demo-warning">These sample results describe the Python two_sum example, not your code.</p>}
                   </div>
                   <ErrorBoundary key={`${feature}-${state.input.code}`}>
                     {feature === 'bug' && <BugAudit findings={state.data.bugs} onLine={line => !stale && setFocusLine({ line, at: Date.now() })} onNotify={notify} />}
