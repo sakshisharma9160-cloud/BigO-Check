@@ -1,12 +1,18 @@
 import type { HistoryEntry } from '../../shared/types';
 const KEY = 'bigocheck.history.v1';
 const valid = (e: any): e is HistoryEntry =>
-  e?.schemaVersion === 2 && typeof e.id === 'string' && typeof e.input?.code === 'string' && Array.isArray(e.result?.bugs) && Array.isArray(e.result?.solutions) && !!e.result?.submitted && !!e.result?.flowchart && !!e.result?.radar && Array.isArray(e.result?.topics);
+  (e?.schemaVersion === 2 || e?.schemaVersion === 3) && typeof e.id === 'string' && typeof e.input?.code === 'string' && Array.isArray(e.result?.bugs) && Array.isArray(e.result?.solutions) && !!e.result?.submitted && !!e.result?.flowchart && !!e.result?.radar && Array.isArray(e.result?.topics);
 
 export function loadHistory(): HistoryEntry[] {
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(raw) ? raw.filter(valid).slice(0, 20) : [];
+    return Array.isArray(raw)
+      ? raw.filter(valid).slice(0, 20).map(entry => ({
+        ...entry,
+        schemaVersion: 3 as const,
+        legacy: entry.schemaVersion === 2 || entry.legacy === true,
+      }))
+      : [];
   } catch { return []; }
 }
 

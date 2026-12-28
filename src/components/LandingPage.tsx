@@ -41,7 +41,7 @@ export default function LandingPage({ onStart }: { onStart: () => void }) {
           <button className="hero-cta" type="button" onClick={onStart}>
             <span>Write / analyze code</span><Icon name="arrow" size={18} />
           </button>
-          <div className="hero-footnote"><span><i /> No setup required</span><span className="hero-footnote-divider" /><span>Python + C++</span><span className="hero-footnote-divider" /><span>Runs in your browser</span></div>
+          <div className="hero-footnote"><span><i /> Server-side AI analysis</span><span className="hero-footnote-divider" /><span>C++ + Python + Java</span><span className="hero-footnote-divider" /><span>Provider key stays server-side</span></div>
         </section>
 
         <section id="capabilities" className="landing-capabilities" aria-label="Platform capabilities">

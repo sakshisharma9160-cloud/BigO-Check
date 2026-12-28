@@ -1,10 +1,15 @@
 import type { Analysis } from '../../../shared/types';
-export default function Radar({ radar, submitted, mode = 'all' }: { radar: Analysis['radar']; submitted: Analysis['submitted']; mode?: 'complexity' | 'interview' | 'all' }) {
+import type { DsaProblem } from '../../../shared/problems';
+export default function Radar({ radar, submitted, problem, mode = 'all' }: { radar: Analysis['radar']; submitted: Analysis['submitted']; problem?: DsaProblem; mode?: 'complexity' | 'interview' | 'all' }) {
   return (
     <div className="radar-layout">
       {mode !== 'interview' && <div className="complexity-grid">
-        <article><p>Time complexity</p><strong>{submitted.time}</strong><span>{submitted.reasoning}</span></article>
-        <article><p>Space complexity</p><strong>{submitted.space}</strong><span>Auxiliary memory used by the submitted approach.</span></article>
+        <article><p>Submitted time estimate</p><strong>{submitted.time}</strong><span>{submitted.reasoning}</span></article>
+        <article><p>Submitted auxiliary space estimate</p><strong>{submitted.space}</strong><span>Based on the submitted approach; not a benchmark.</span></article>
+        {problem && <>
+          <article><p>{problem.title} expected time</p><strong>{problem.time}</strong><span>Reference complexity for the standard optimal approach.</span></article>
+          <article><p>Expected auxiliary space</p><strong>{problem.space}</strong><span>Reference complexity for the standard optimal approach.</span></article>
+        </>}
       </div>}
       {mode !== 'complexity' && <>
         <div className="interview-card"><p className="eyebrow">Interview pitch</p><p>{radar.pitch}</p></div>

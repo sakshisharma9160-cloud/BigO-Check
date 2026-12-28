@@ -869,3 +869,83 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 @media (prefers-reduced-motion: reduce) {
   .algorithm-graph .graph-path-highlight, .graph-orbit { animation: none; }
 }
+.problem-select {
+  width: 100%;
+  min-height: 32px;
+  margin-top: 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-raised);
+  color: var(--ink-secondary);
+  padding: 0 9px;
+  font-size: 10px;
+}
+.editor-reference { margin-top: 8px; border-top: 1px solid var(--border-soft); padding-top: 8px; }
+.editor-reference summary { width: fit-content; cursor: pointer; color: var(--violet-highlight); font-size: 9px; }
+.editor-reference pre { max-height: 260px; overflow: auto; margin: 8px 0 0; border: 1px solid var(--border-soft); border-radius: 7px; background: var(--bg); padding: 9px; color: var(--ink-secondary); font: 9px/1.55 var(--font-mono); white-space: pre; }
+.test-run-button {
+  width: 100%;
+  min-height: 38px;
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--ink-secondary);
+  font-size: 10px;
+  font-weight: 650;
+}
+.test-run-button:hover:not(:disabled) { border-color: rgba(167,139,250,.45); color: var(--violet-highlight); }
+.test-run-button:disabled { opacity: .6; }
+.problem-overview, .learning-card, .test-runner {
+  min-width: 0;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  padding: 14px;
+}
+.problem-overview h3, .learning-card h3, .test-runner h3 { margin: 0 0 8px; font-size: 12px; }
+.problem-overview>p:not(.eyebrow), .learning-card>p:not(.eyebrow), .test-runner>p:not(.eyebrow) {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 10px;
+  line-height: 1.65;
+}
+.problem-overview ul, .learning-card ul, .learning-card ol {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.6;
+}
+.learning-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.learning-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.learning-card h3 { color: var(--violet-highlight); font: 600 12px var(--font-mono); }
+.test-runner { display: grid; gap: 11px; margin-top: 13px; }
+.test-runner .button { justify-self: start; }
+.test-runner[role="status"] { display: flex; align-items: center; color: var(--muted); font-size: 10px; }
+.test-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.test-summary h3 { margin: 0; }
+.test-disclaimer, .complexity-note { color: var(--muted); font-size: 9px; line-height: 1.55; }
+.comparison-heading { margin: 8px 0 0; font-size: 12px; }
+.test-case-list { display: grid; gap: 7px; }
+.test-case { overflow: hidden; border: 1px solid var(--border-soft); border-radius: 8px; background: var(--surface-raised); }
+.test-case.passed { border-left: 2px solid var(--success, #4ade80); }
+.test-case.failed { border-left: 2px solid var(--error); }
+.test-case summary { display: flex; align-items: center; gap: 9px; cursor: pointer; padding: 11px; list-style: none; }
+.test-case summary::-webkit-details-marker { display: none; }
+.test-case summary strong { color: var(--ink-secondary); font-size: 10px; }
+.test-status { color: var(--muted); font-size: 9px; font-weight: 700; }
+.test-case.passed .test-status { color: var(--success, #4ade80); }
+.test-case.failed .test-status { color: var(--error); }
+.test-case dl { display: grid; grid-template-columns: 90px minmax(0,1fr); gap: 6px 9px; margin: 0; border-top: 1px solid var(--border-soft); padding: 10px; font-size: 9px; }
+.test-case dt { color: var(--muted); }
+.test-case dd { min-width: 0; margin: 0; color: var(--ink-secondary); overflow-wrap: anywhere; }
+.test-case code { font: 9px var(--font-mono); white-space: pre-wrap; }
+.test-detail { margin: 0; border-top: 1px solid var(--border-soft); padding: 9px 10px; color: var(--error); font-size: 9px; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .learning-grid { grid-template-columns: minmax(0, 1fr); }
+  .learning-card:last-child:nth-child(odd) { grid-column: auto; }
+  .test-summary { align-items: flex-start; }
+}

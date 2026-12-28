@@ -13,8 +13,8 @@ export default function HistoryDrawer({ entries, onOpen, onDelete, onClear, onCl
         {!entries.length && <div className="history-empty"><div aria-hidden="true">↶</div><h3>No saved analyses</h3><p>Analyze code and it will appear here.</p></div>}
         {entries.map(e => (
           <div key={e.id} className="history-entry">
-            <div className="history-entry-main"><span className="language-badge">{e.input.language === 'cpp' ? 'C++' : 'PY'}</span><div><p>{e.input.code.split('\n').find(l => l.trim()) || 'Empty code'}</p><small>{new Date(e.createdAt).toLocaleString()}</small></div></div>
-            <div className="history-entry-actions"><button type="button" className="button ghost" onClick={() => onOpen(e)}>Open</button><button type="button" className="button ghost destructive-text" onClick={() => setPendingDelete(e.id)}>Delete</button></div>
+            <div className="history-entry-main"><span className="language-badge">{e.input.language === 'cpp' ? 'C++' : 'PY'}</span><div><p>{e.input.code.split('\n').find(l => l.trim()) || 'Empty code'}</p><small>{new Date(e.createdAt).toLocaleString()}</small>{e.legacy && <small>Saved before live AI analysis; rerun for current results.</small>}</div></div>
+            <div className="history-entry-actions"><button type="button" className="button ghost" onClick={() => onOpen(e)}>{e.legacy ? 'Load code' : 'Open'}</button><button type="button" className="button ghost destructive-text" onClick={() => setPendingDelete(e.id)}>Delete</button></div>
           </div>
         ))}
         {entries.length > 0 && <button type="button" className="button destructive clear-history" onClick={() => setConfirmClear(true)}>Clear all history</button>}

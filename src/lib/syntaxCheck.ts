@@ -2,6 +2,7 @@ import type { Finding, Language } from '../../shared/types';
 
 /** Lezer parse errors are reported as likely, never confirmed. */
 export async function syntaxCheck(code: string, language: Language): Promise<Finding[]> {
+  if (language === 'java') return [];
   const { parser } = language === 'python' ? await import('@lezer/python') : await import('@lezer/cpp');
   const cursor = parser.parse(code).cursor();
   do {
