@@ -51,9 +51,12 @@ function localAnalysisApi(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '');
-  for (const key of ['OPENAI_API_KEY', 'OPENAI_MODEL', 'JUDGE0_URL', 'JUDGE0_API_KEY'] as const) {
+  const env = {
+    ...loadEnv(mode, process.cwd(), 'GEMINI_'),
+    ...loadEnv(mode, process.cwd(), 'JUDGE0_'),
+  };
+  for (const key of ['GEMINI_API_KEY', 'GEMINI_MODEL', 'JUDGE0_URL', 'JUDGE0_API_KEY'] as const) {
     if (!process.env[key] && env[key]) process.env[key] = env[key];
   }
-  return { plugins: [localAnalysisApi(), react(), tailwindcss()] };
+  return { envPrefix: 'VITE_', plugins: [localAnalysisApi(), react(), tailwindcss()] };
 });
